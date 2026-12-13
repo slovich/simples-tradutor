@@ -1,8 +1,8 @@
 # Simples Tradutor
 
-Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar, de forma incremental, um tradutor de uma linguagem simplificada para instruções em notação pós-fixa e, em uma etapa posterior, executar essas instruções por meio de um interpretador baseado em pilha.
+Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar um tradutor de uma linguagem simplificada e executar os programas por meio de um interpretador baseado em pilha.
 
-O projeto utiliza como referência o capítulo 2 do material didático da disciplina, *Um simples tradutor*.
+O projeto utiliza como referência o capítulo 2 do material didático da disciplina, *Um simples tradutor*, com ampliações definidas na atividade acadêmica.
 
 ## Objetivos acadêmicos
 
@@ -12,49 +12,65 @@ O desenvolvimento permite aplicar conceitos fundamentais da construção de comp
 - Análise sintática descendente recursiva;
 - Tradução dirigida pela sintaxe;
 - Geração de instruções em notação pós-fixa;
+- Representação intermediária por comandos tipados;
 - Execução de instruções por meio de uma pilha;
-- Armazenamento e recuperação de variáveis.
-
-Esses conceitos são incorporados progressivamente ao longo das cinco etapas de desenvolvimento.
+- Armazenamento e recuperação de variáveis;
+- Tratamento de erros léxicos, sintáticos e de execução.
 
 ## Estado atual
 
-- **Etapa 1 — Tradutor Aritmético Inicial:** concluída e aprovada nos testes executados.
-- **Etapa 2 — Analisador Léxico e Integração com o Parser:** concluída e homologada.
-- **Etapa 3 — Identificadores e Atribuições:** concluída e homologada pelo Testador.
-- **Etapa 4 — Comando de Impressão:** implementação concluída e homologada pelo Testador.
+As cinco etapas funcionais previstas foram implementadas e concluídas tecnicamente.
 
-A implementação atual recebe um programa pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas para atribuições e comandos de impressão.
+| Etapa | Descrição | Situação |
+|---|---|---|
+| 1 | Tradutor Aritmético Inicial | Aprovada nos testes executados |
+| 2 | Analisador Léxico e Integração com o Parser | Homologada |
+| 3 | Identificadores e Atribuições | Homologada |
+| 4 | Comando de Impressão | Homologada |
+| 5 | Interpretador, Multiplicação e Divisão | Homologada e encerrada tecnicamente |
 
-## Funcionalidades disponíveis
+A Etapa 5 foi homologada pelo Testador com 193 verificações aprovadas e nenhuma reprovação. O Desenvolvedor avaliou o relatório e confirmou o encerramento técnico, sem correções funcionais pendentes identificadas.
 
-### Entrada e análise
+## Linguagem implementada
 
-- Entrada de programas pelo terminal;
-- Leitura de programas a partir de arquivo;
-- Reconhecimento de números inteiros não negativos com um ou mais dígitos (`[0-9]+`), incluindo `0`;
-- Reconhecimento de identificadores conforme a regra `[a-z][a-zA-Z0-9]*` (primeiro caractere obrigatoriamente minúsculo);
-- Reconhecimento das palavras reservadas `let` e `print`, diferenciadas de identificadores comuns;
-- Reconhecimento dos operadores `+`, `-` e `=`;
-- Reconhecimento do delimitador `;`;
-- Ignorar espaços, tabulações, retornos de carro e quebras de linha durante a análise léxica;
-- Reconhecimento de uma ou mais instruções de atribuição e impressão na mesma entrada;
-- Verificação do consumo integral da entrada;
-- Tratamento controlado de erros léxicos e sintáticos;
-- Indicação de posições absolutas iniciadas em 1, incluindo espaços em branco e quebras de linha.
+O programa recebe instruções pelo terminal ou por arquivo. A linguagem permite atribuições e instruções de impressão, com expressões aritméticas formadas por números e identificadores.
 
-### Tradução para notação pós-fixa
+### Elementos léxicos
 
-- Geração de `push <valor>` para números;
-- Geração de `push <identificador>` para referências a identificadores em expressões;
-- Geração de `add` para adição;
-- Geração de `sub` para subtração;
-- Geração de `pop <identificador>` para atribuições;
-- Geração do comando `print` após os comandos que traduzem a expressão de uma instrução de impressão;
-- Preservação da ordem das operações e suporte a múltiplas atribuições e impressões;
-- Tradução atômica: os comandos pós-fixos somente são apresentados quando toda a entrada é analisada com sucesso. Em caso de erro léxico ou sintático, nenhuma tradução parcial é exibida.
+- Números inteiros não negativos com um ou mais dígitos, reconhecidos por `[0-9]+`;
+- Identificadores conforme a regra `[a-z][a-zA-Z0-9]*`: o primeiro caractere deve ser uma letra minúscula; os seguintes podem ser letras minúsculas, maiúsculas ou dígitos;
+- Palavras reservadas `let` e `print`, reconhecidas pelo lexema completo e com distinção entre maiúsculas e minúsculas;
+- Operadores `+`, `-`, `*`, `/` e `=`;
+- Delimitador `;`;
+- Espaços, tabulações e quebras de linha são ignorados durante a análise léxica.
 
-### Exemplo
+As posições dos caracteres são absolutas e iniciadas em 1, incluindo espaços em branco e quebras de linha.
+
+### Sintaxe
+
+As instruções disponíveis são:
+
+```text
+let identificador = expressão;
+print expressão;
+```
+
+Um programa pode conter uma ou mais instruções de atribuição e impressão.
+
+As expressões aceitam números e identificadores, com os operadores de adição, subtração, multiplicação e divisão.
+
+### Precedência e associatividade
+
+A precedência dos operadores segue a convenção aritmética:
+
+| Prioridade | Operadores |
+|---|---|
+| Maior | `*` e `/` |
+| Menor | `+` e `-` |
+
+Os operadores binários possuem associatividade à esquerda. Por exemplo, `20 / 5 * 2` é interpretado como `(20 / 5) * 2`.
+
+### Exemplo de utilização
 
 Entrada:
 
@@ -62,63 +78,77 @@ Entrada:
 let a = 42 + 5;
 let b = a - 10;
 print a + b;
+print 7 / 2;
 ```
 
 Saída:
 
 ```text
-push 42
-push 5
-add
-pop a
-push a
-push 10
-sub
-pop b
-push a
-push b
-add
-print
+84
+3.5
 ```
 
-Os comandos gerados representam a tradução das instruções. Nesta versão, as atribuições não são executadas, os valores das variáveis não são armazenados e o comando `print` é apenas traduzido: ele ainda não imprime efetivamente um valor.
+O programa executa as atribuições, armazena os valores das variáveis e apresenta os resultados das instruções `print`. A tradução pós-fixa é uma representação intermediária utilizada internamente e não é exibida na operação normal.
 
-## Arquitetura atual
+## Funcionamento interno
 
-A análise da entrada está organizada em componentes com responsabilidades distintas:
+A implementação mantém responsabilidades separadas entre os componentes:
 
-- **Scanner:** percorre a entrada original, reconhece os elementos léxicos e produz tokens.
+- **Scanner:** percorre a entrada e reconhece os elementos léxicos, produzindo tokens.
 - **Token:** representa cada elemento reconhecido, armazenando tipo, lexema e posição.
-- **Parser:** consome os tokens produzidos pelo Scanner, verifica a estrutura sintática do programa e gera as instruções pós-fixas.
-- **Programa principal:** disponibiliza a interface de entrada pelo terminal ou por arquivo e apresenta a tradução ou os diagnósticos.
+- **Parser:** consome os tokens, verifica a estrutura sintática, aplica precedência e associatividade e gera comandos intermediários tipados em notação pós-fixa.
+- **Command:** representa os comandos intermediários, distinguindo explicitamente literais numéricos de referências a variáveis.
+- **Interpretador:** executa os comandos gerados pelo Parser, utilizando uma pilha numérica e um mapa de variáveis.
+- **Programa principal:** coordena a entrada pelo terminal ou arquivo, a análise, a execução e a apresentação dos resultados ou diagnósticos.
 
-O Parser consome tokens por meio do Scanner, sem percorrer diretamente os caracteres da entrada original.
+O Parser conclui a análise de toda a entrada antes de encaminhar os comandos ao Interpretador. Assim, erros léxicos ou sintáticos impedem a execução de qualquer instrução do programa.
 
-## Limitações da versão atual
+### Execução e variáveis
 
-A implementação ainda não contempla:
+O Interpretador executa os comandos de inserção na pilha, armazenamento em variáveis, operações aritméticas e impressão.
 
-- Execução efetiva das instruções pós-fixas;
-- Impressão efetiva de valores a partir do comando `print`;
-- Interpretador baseado em pilha;
-- Armazenamento ou recuperação efetiva dos valores das variáveis;
-- Verificação semântica de declaração prévia de identificadores;
-- Multiplicação e divisão;
-- Números decimais;
-- Operadores unários;
+- Uma atribuição cria uma variável ou atualiza seu valor.
+- O uso de uma variável sem valor definido produz erro de execução controlado.
+- A pilha e o mapa de variáveis começam vazios a cada novo programa submetido à execução.
+- Cada instrução completa de atribuição ou impressão consome o resultado de sua expressão, mantendo a pilha vazia ao final da instrução válida.
+
+### Operações numéricas
+
+Os cálculos utilizam valores `double`, embora os literais da linguagem de entrada continuem sendo inteiros não negativos.
+
+A saída numérica utiliza representação decimal curta que permite recuperar o mesmo valor `double` em uma conversão de ida e volta (*round-trip*). Valores inteiros são apresentados sem casas decimais desnecessárias; resultados fracionários utilizam ponto como separador decimal. A formatação é independente da configuração regional do sistema.
+
+O Interpretador trata de maneira controlada:
+- Divisão por zero, verificada por comparação exata do divisor com `0.0`;
+- Literais que não possam ser convertidos para um `double` finito;
+- Resultados não finitos de operações aritméticas;
+- Uso de variáveis não definidas;
+- Subfluxo da pilha.
+
+Um erro de execução interrompe o programa atual e impede a execução dos comandos seguintes. Resultados de instruções `print` já executadas antes do erro são preservados.
+
+## Limitações
+
+A linguagem implementada não contempla:
+
+- Literais numéricos decimais;
 - Parênteses;
-- Tipos, estruturas condicionais ou estruturas de repetição.
+- Operadores unários;
+- Tipos de dados adicionais;
+- Estruturas condicionais;
+- Estruturas de repetição;
+- Funções ou procedimentos.
 
-Identificadores não declarados são aceitos sintaticamente e traduzidos normalmente. Isso não representa uma validação semântica nem implica que exista armazenamento de variáveis.
+A ausência desses recursos corresponde ao escopo definido para o projeto.
 
 ## Tecnologias e ambiente
 
 - **Linguagem:** C++;
 - **Padrão:** C++17;
 - **Interface:** linha de comando;
-- **Dependências externas:** não são necessárias para a implementação atual;
-- **Compiladores utilizados na validação Linux:** GCC 14.2.0 e Clang 17.0.0;
-- **Plataformas consideradas:** Windows e Linux.
+- **Dependências externas:** não são necessárias;
+- **Compiladores utilizados na homologação Linux da Etapa 5:** GCC 14.2.0 e Clang 17.0.0;
+- **Plataformas consideradas:** Windows e Linux x86_64.
 
 ## Compilação
 
@@ -130,7 +160,7 @@ Com GCC/MinGW instalado e disponível no `PATH`, execute na raiz do projeto:
 
 ```powershell
 New-Item -ItemType Directory -Force .\build
-g++ -std=c++17 -Wall -Wextra -pedantic .\src\main.cpp .\src\Parser.cpp .\src\Scanner.cpp -o .\build\simples-tradutor.exe
+g++ -std=c++17 -Wall -Wextra -Wconversion -Wshadow -pedantic -I.\src .\src\main.cpp .\src\Parser.cpp .\src\Scanner.cpp .\src\Interpretador.cpp -o .\build\simples-tradutor.exe
 ```
 
 ### Linux — GCC
@@ -139,7 +169,7 @@ Execute na raiz do projeto:
 
 ```bash
 mkdir -p build
-g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/Parser.cpp src/Scanner.cpp -o build/simples-tradutor
+g++ -std=c++17 -Wall -Wextra -Wconversion -Wshadow -pedantic -Isrc src/main.cpp src/Parser.cpp src/Scanner.cpp src/Interpretador.cpp -o build/simples-tradutor
 ```
 
 ### Linux — Clang
@@ -148,7 +178,7 @@ Como alternativa, utilize:
 
 ```bash
 mkdir -p build
-clang++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/Parser.cpp src/Scanner.cpp -o build/simples-tradutor
+clang++ -std=c++17 -Wall -Wextra -Wconversion -Wshadow -pedantic -Isrc src/main.cpp src/Parser.cpp src/Scanner.cpp src/Interpretador.cpp -o build/simples-tradutor
 ```
 
 ## Execução
@@ -171,9 +201,11 @@ O programa apresenta opções para fornecer o programa pelo terminal ou indicar 
 
 ## Testes e homologação
 
+As homologações independentes das Etapas 2 a 5 foram realizadas pelo Testador. A Etapa 1 foi aprovada nos testes automatizados registrados.
+
 ### Etapa 1 — Tradutor Aritmético Inicial
 
-Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes resultados:
+Na segunda rodada de testes da Etapa 1, foram obtidos os seguintes resultados:
 
 | Grupo de testes | Aprovados | Total |
 |---|---:|---:|
@@ -186,8 +218,6 @@ Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes result
 A compilação foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem avisos, no ambiente Linux x86_64 utilizado pelo Testador.
 
 ### Etapa 2 — Analisador Léxico e Integração com o Parser
-
-Na homologação da Etapa 2, foram obtidos os seguintes resultados:
 
 | Grupo de testes | Aprovados | Total |
 |---|---:|---:|
@@ -203,11 +233,9 @@ Na homologação da Etapa 2, foram obtidos os seguintes resultados:
 | Arquitetura | 3 | 3 |
 | **Total** | **64** | **64** |
 
-A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW foi informada como bem-sucedida pelo Desenvolvedor; a evidência foi aceita pelo Testador.
+A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW foi informada pelo Desenvolvedor e aceita pelo Testador.
 
 ### Etapa 3 — Identificadores e Atribuições
-
-Na primeira rodada de homologação da Etapa 3, foram obtidos os seguintes resultados:
 
 | Grupo de testes | Aprovados | Total |
 |---|---:|---:|
@@ -227,8 +255,6 @@ A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou av
 
 ### Etapa 4 — Comando de Impressão
 
-Na homologação da Etapa 4, foram obtidos os seguintes resultados:
-
 | Grupo de testes | Aprovados | Total |
 |---|---:|---:|
 | Estrutura dos arquivos | 6 | 6 |
@@ -244,20 +270,59 @@ A compilação foi aprovada com GCC 14.2.0 e Clang 17.0.0 em Linux x86_64, utili
 
 **Resultado registrado pelo Testador: Etapa 4 aprovada.**
 
-A homologação confirma a tradução de instruções `print` para o comando pós-fixo `print`, inclusive em programas que combinam atribuições e impressões. Não houve implementação de interpretador ou impressão efetiva de valores nesta etapa.
+### Etapa 5 — Interpretador, Multiplicação e Divisão
+
+| Grupo de testes | Verificações |
+|---|---:|
+| Compilação independente da aplicação CLI | 2 |
+| Integridade SHA-256 dos nove fontes | 9 |
+| Programas válidos e resultados funcionais | 76 |
+| Entradas léxica/sintaticamente inválidas | 38 |
+| Entrada por arquivo e variações de arquivo | 4 |
+| Atomicidade léxica/sintática, terminal e arquivo | 12 |
+| Interrupção e preservação de resultados em erros de execução | 6 |
+| Casos numéricos adicionais | 6 |
+| Interface, diagnósticos e ausência da tradução pós-fixa | 4 |
+| Scanner: compilação e verificações de tokens/posições/identificadores | 8 |
+| Interpretador: compilação e verificações diretas | 22 |
+| Parser: compilação e verificações de comandos tipados | 6 |
+| **Total** | **193** |
+
+A aplicação e os harnesses independentes foram compilados com GCC 14.2.0 e Clang 17.0.0 em Linux x86_64, utilizando C++17 e as opções `-Wall -Wextra -Wconversion -Wshadow -pedantic`, sem erros ou avisos. Os nove arquivos-fonte tiveram seus hashes SHA-256 conferidos e todos coincidiram com os valores declarados pelo Desenvolvedor.
+
+O Testador não realizou compilação independente no Windows nesta rodada. Posteriormente, o Desenvolvedor realizou compilação complementar no Windows 11 com GCC 13.1.0 e executou um teste funcional pontual, sem que isso constitua homologação independente nessa plataforma.
+
+**Resultado registrado pelo Testador: Etapa 5 aprovada, com 193 verificações aprovadas e nenhuma reprovação.** O Desenvolvedor avaliou e aceitou o relatório, encerrando tecnicamente a etapa.
 
 ## Organização do projeto
 
-A estrutura geral do repositório é organizada nos seguintes diretórios:
+A estrutura local relevante do projeto é organizada da seguinte forma:
+
+```text
+simples-tradutor/
+├── .gitignore
+├── README.md
+├── src/
+│   ├── Command.h
+│   ├── Interpretador.cpp
+│   ├── Interpretador.h
+│   ├── Parser.cpp
+│   ├── Parser.h
+│   ├── Scanner.cpp
+│   ├── Scanner.h
+│   ├── Token.h
+│   └── main.cpp
+├── docs/
+│   ├── contexto/
+│   └── desenvolvimento/
+└── build/
+```
 
 - `src/` — códigos-fonte da aplicação;
-- `docs/` — documentação do projeto;
-- `assets/` — recursos complementares;
-- `build/` — arquivos gerados durante a compilação;
-- `testes/` — materiais relacionados aos testes;
-- `arquivos_terceiros/` — bibliotecas e outros artefatos de terceiros, quando necessários.
+- `docs/` — documentação do projeto. Os diretórios `docs/contexto/` e `docs/desenvolvimento/` são destinados ao uso interno e estão excluídos do versionamento pelo `.gitignore`;
+- `build/` — arquivos gerados durante a compilação. Esse diretório também está excluído do versionamento.
 
-Os diretórios de uso interno e os artefatos gerados podem ser excluídos do versionamento conforme as regras do `.gitignore`.
+Somente os arquivos não abrangidos pelas regras de exclusão do `.gitignore` são considerados para versionamento. Os diretórios internos e os artefatos gerados descritos acima não fazem parte do conteúdo versionado ou distribuído pelo GitHub.
 
 ## Referências acadêmicas
 
@@ -272,4 +337,4 @@ Projeto desenvolvido como atividade prática da disciplina **Compiladores**, do 
 
 ---
 
-Este repositório reúne os códigos-fonte e a documentação do desenvolvimento incremental do Simples Tradutor.
+Este repositório reúne os códigos-fonte e a documentação do Simples Tradutor.
