@@ -25,21 +25,23 @@ O desenvolvimento contempla o estudo e a aplicação dos seguintes conceitos:
 A linguagem utilizada pelo tradutor possui uma sintaxe simplificada, permitindo declarações de variáveis, atribuições e instruções de impressão.
 
 Exemplo:
+
+```text
 let a = 42 + 5;
 print a + 6;
-
+```
 
 ## Notação de saída
 
 A tradução produz uma sequência de instruções pós-fixas, utilizando operações como:
 
-| Instrução | Finalidade                |
-| --------- | ------------------------- |
-| `push`    | Inserir um valor na pilha |
-| `pop`     | Remover um valor da pilha |
-| `add`     | Realizar uma adição       |
-| `sub`     | Realizar uma subtração    |
-| `print`   | Exibir um resultado       |
+| Instrução | Finalidade |
+|---|---|
+| `push` | Inserir um valor na pilha |
+| `pop` | Remover um valor da pilha |
+| `add` | Realizar uma adição |
+| `sub` | Realizar uma subtração |
+| `print` | Exibir um resultado |
 
 O projeto também contempla os operadores de multiplicação (`*`) e divisão (`/`), como requisito adicional da atividade acadêmica.
 
