@@ -1,6 +1,6 @@
 # Simples Tradutor
 
-Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar, de forma incremental, um tradutor de expressões aritméticas para instruções em notação pós-fixa e, nas etapas previstas, executar essas instruções por meio de um interpretador baseado em pilha.
+Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar, de forma incremental, um tradutor de uma linguagem simplificada para instruções em notação pós-fixa e, em uma etapa posterior, executar essas instruções por meio de um interpretador baseado em pilha.
 
 O projeto utiliza como referência o capítulo 2 do material didático da disciplina, *Um simples tradutor*.
 
@@ -19,69 +19,90 @@ Esses conceitos são incorporados progressivamente ao longo das cinco etapas de 
 
 ## Estado atual
 
-**Etapa 1 — Tradutor Aritmético Inicial: concluída e aprovada nos testes executados.**
+- **Etapa 1 — Tradutor Aritmético Inicial:** concluída e aprovada nos testes executados.
+- **Etapa 2 — Analisador Léxico e Integração com o Parser:** concluída e homologada.
+- **Etapa 3 — Identificadores e Atribuições:** implementação concluída e homologada pelo Testador.
 
-**Etapa 2 — Analisador Léxico e Integração com o Parser: implementação concluída e homologada pelo Testador.**
+A implementação atual recebe um programa pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas.
 
-A implementação atual recebe uma expressão aritmética pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas.
+## Funcionalidades disponíveis
 
-### Funcionalidades disponíveis
+### Entrada e análise
 
-- Entrada de expressão pelo terminal;
-- Leitura de expressão a partir de arquivo;
+- Entrada de programas pelo terminal;
+- Leitura de programas a partir de arquivo;
 - Reconhecimento de números inteiros não negativos com um ou mais dígitos (`[0-9]+`), incluindo `0`;
-- Reconhecimento dos operadores de adição (`+`) e subtração (`-`);
-- Ignorar espaços, tabulações e quebras de linha durante a análise léxica;
-- Geração das instruções `push`, `add` e `sub`;
-- Análise léxica realizada por um Scanner independente;
-- Representação estruturada dos tokens, contendo tipo, lexema e posição;
-- Integração do Parser com o Scanner por meio de tokens;
-- Identificação e comunicação controlada de erros léxicos e sintáticos;
-- Indicação da posição de caracteres inválidos, com contagem absoluta iniciada em 1;
+- Reconhecimento de identificadores conforme a regra `[a-z][a-zA-Z0-9]*`;
+- Reconhecimento da palavra reservada `let`, diferenciada de identificadores comuns;
+- Reconhecimento dos operadores `+`, `-` e `=`;
+- Reconhecimento do delimitador `;`;
+- Ignorar espaços, tabulações, retornos de carro e quebras de linha durante a análise léxica;
+- Reconhecimento de uma ou mais instruções de atribuição na mesma entrada;
 - Verificação do consumo integral da entrada;
-- Tratamento controlado de falhas durante a leitura de arquivos.
+- Tratamento controlado de erros léxicos e sintáticos;
+- Indicação de posições absolutas iniciadas em 1, incluindo espaços em branco e quebras de linha.
+
+### Tradução para notação pós-fixa
+
+- Geração de `push <valor>` para números;
+- Geração de `push <identificador>` para referências a identificadores em expressões;
+- Geração de `add` para adição;
+- Geração de `sub` para subtração;
+- Geração de `pop <identificador>` para atribuições;
+- Preservação da ordem das operações e suporte a múltiplas atribuições;
+- Tradução atômica: os comandos pós-fixos somente são apresentados quando toda a entrada é analisada com sucesso. Em caso de erro léxico ou sintático, nenhuma tradução parcial é exibida.
 
 ### Exemplo
 
 Entrada:
 
 ```text
-289-85+69
+let a = 42 + 5;
+let b = a - 10;
 ```
 
 Saída:
 
 ```text
-push 289
-push 85
-sub
-push 69
+push 42
+push 5
 add
+pop a
+push a
+push 10
+sub
+pop b
 ```
 
-### Arquitetura atual
+Os comandos gerados representam a tradução das instruções. Nesta versão, as atribuições não são executadas e os valores das variáveis não são armazenados.
+
+## Arquitetura atual
 
 A análise da entrada está organizada em componentes com responsabilidades distintas:
 
-- **Scanner:** percorre a entrada, reconhece os elementos léxicos e produz tokens.
-- **Token:** representa cada elemento reconhecido, armazenando seu tipo, lexema e posição.
-- **Parser:** consome os tokens produzidos pelo Scanner, verifica a estrutura sintática da expressão e gera as instruções pós-fixas.
+- **Scanner:** percorre a entrada original, reconhece os elementos léxicos e produz tokens.
+- **Token:** representa cada elemento reconhecido, armazenando tipo, lexema e posição.
+- **Parser:** consome os tokens produzidos pelo Scanner, verifica a estrutura sintática do programa e gera as instruções pós-fixas.
+- **Programa principal:** disponibiliza a interface de entrada pelo terminal ou por arquivo e apresenta a tradução ou os diagnósticos.
 
-O Parser não percorre diretamente os caracteres da entrada original.
+O Parser consome tokens por meio do Scanner, sem percorrer diretamente os caracteres da entrada original.
 
-### Limitações da versão atual
+## Limitações da versão atual
 
 A implementação ainda não contempla:
 
-- Números decimais;
-- Identificadores e variáveis;
-- Declarações e atribuições;
-- Instrução `print` na linguagem de entrada;
+- Execução efetiva das instruções pós-fixas;
+- Interpretador baseado em pilha;
+- Armazenamento ou recuperação efetiva dos valores das variáveis;
+- Verificação semântica de declaração prévia de identificadores;
+- Instrução `print`;
 - Multiplicação e divisão;
-- Parênteses e operadores unários;
-- Interpretador das instruções pós-fixas.
+- Números decimais;
+- Operadores unários;
+- Parênteses;
+- Tipos, estruturas condicionais ou estruturas de repetição.
 
-Esses recursos pertencem à evolução planejada do projeto e não devem ser confundidos com funcionalidades já disponíveis.
+Identificadores não declarados são aceitos sintaticamente e traduzidos normalmente. Isso não representa uma validação semântica nem implica que exista armazenamento de variáveis.
 
 ## Tecnologias e ambiente
 
@@ -89,7 +110,7 @@ Esses recursos pertencem à evolução planejada do projeto e não devem ser con
 - **Padrão:** C++17;
 - **Interface:** linha de comando;
 - **Dependências externas:** não são necessárias para a implementação atual;
-- **Compiladores utilizados na validação:** GCC 14.2.0 e Clang 17.0.0;
+- **Compiladores utilizados na validação Linux:** GCC 14.2.0 e Clang 17.0.0;
 - **Plataformas consideradas:** Windows e Linux.
 
 ## Compilação
@@ -139,11 +160,11 @@ No Linux:
 ./build/simples-tradutor
 ```
 
-O programa apresenta opções para fornecer a expressão pelo terminal ou indicar um arquivo de entrada.
+O programa apresenta opções para fornecer o programa pelo terminal ou indicar um arquivo de entrada.
 
 ## Testes e homologação
 
-### Etapa 1
+### Etapa 1 — Tradutor Aritmético Inicial
 
 Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes resultados:
 
@@ -157,7 +178,7 @@ Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes result
 
 A compilação foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem avisos, no ambiente Linux x86_64 utilizado pelo Testador.
 
-### Etapa 2
+### Etapa 2 — Analisador Léxico e Integração com o Parser
 
 Na homologação da Etapa 2, foram obtidos os seguintes resultados:
 
@@ -175,9 +196,27 @@ Na homologação da Etapa 2, foram obtidos os seguintes resultados:
 | Arquitetura | 3 | 3 |
 | **Total** | **64** | **64** |
 
-A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW também foi informada como bem-sucedida pelo Desenvolvedor, sem erros ou avisos; essa evidência não foi reproduzida independentemente pelo Testador.
+A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW foi informada como bem-sucedida pelo Desenvolvedor; a evidência foi aceita pelo Testador.
 
-**Resultado registrado pelo Testador: Etapa 2 aprovada.**
+### Etapa 3 — Identificadores e Atribuições
+
+Na primeira rodada de homologação da Etapa 3, foram obtidos os seguintes resultados:
+
+| Grupo de testes | Aprovados | Total |
+|---|---:|---:|
+| Estrutura e arquitetura | 12 | 12 |
+| Compilação C++17 e harness | 6 | 6 |
+| Traduções válidas | 16 | 16 |
+| Entradas inválidas e erros controlados | 20 | 20 |
+| Atomicidade da tradução | 6 | 6 |
+| Scanner, tokens, EOF e posições | 10 | 10 |
+| Entrada por arquivo | 11 | 11 |
+| Menu e encerramento controlado | 3 | 3 |
+| **Total** | **84** | **84** |
+
+A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW foi informada pelo Desenvolvedor, mas não reproduzida independentemente pelo Testador nesta rodada.
+
+**Resultado registrado pelo Testador: Etapa 3 aprovada.**
 
 ## Organização do projeto
 
