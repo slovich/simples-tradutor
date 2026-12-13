@@ -11,6 +11,8 @@ enum class TokenType {
     PRINT,
     PLUS,
     MINUS,
+    MULTIPLY,
+    DIVIDE,
     EQ,
     SEMICOLON,
     END_OF_FILE

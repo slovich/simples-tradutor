@@ -1,6 +1,7 @@
 #ifndef PARSER_H
 #define PARSER_H
 
+#include "Command.h"
 #include "Scanner.h"
 #include "Token.h"
 
@@ -11,7 +12,7 @@ class Parser {
 private:
     Scanner scanner;
     Token tokenAtual;
-    std::vector<std::string> comandos;
+    std::vector<Command> comandos;
 
     void avancar();
     void match(TokenType esperado);
@@ -20,13 +21,12 @@ private:
     void instrucaoLet();
     void instrucaoPrint();
     void expressao();
-    void operacao();
     void termo();
+    void fator();
 
 public:
     explicit Parser(const std::string& entrada);
-
-    std::vector<std::string> parse();
+    std::vector<Command> parse();
 };
 
 #endif

@@ -108,6 +108,16 @@ Token Scanner::nextToken() {
         return Token(TokenType::MINUS, "-", posicaoToken);
     }
 
+    if (caractere == '*') {
+        avancar();
+        return Token(TokenType::MULTIPLY, "*", posicaoToken);
+    }
+
+    if (caractere == '/') {
+        avancar();
+        return Token(TokenType::DIVIDE, "/", posicaoToken);
+    }
+
     if (caractere == '=') {
         avancar();
         return Token(TokenType::EQ, "=", posicaoToken);

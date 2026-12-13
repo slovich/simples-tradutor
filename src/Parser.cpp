@@ -1,10 +1,10 @@
 #include "Parser.h"
 
 #include <stdexcept>
+#include <utility>
 
 Parser::Parser(const std::string& entrada)
-    : scanner(entrada),
-      tokenAtual(scanner.nextToken()) {
+    : scanner(entrada), tokenAtual(scanner.nextToken()) {
 }
 
 void Parser::avancar() {
@@ -18,21 +18,18 @@ void Parser::match(TokenType esperado) {
             std::to_string(tokenAtual.posicao) + "."
         );
     }
-
     avancar();
 }
 
 void Parser::programa() {
-    if (tokenAtual.tipo != TokenType::LET &&
-        tokenAtual.tipo != TokenType::PRINT) {
+    if (tokenAtual.tipo != TokenType::LET && tokenAtual.tipo != TokenType::PRINT) {
         throw std::runtime_error(
             "Erro sintatico: instrucao 'let' ou 'print' esperada na posicao " +
             std::to_string(tokenAtual.posicao) + "."
         );
     }
 
-    while (tokenAtual.tipo == TokenType::LET ||
-           tokenAtual.tipo == TokenType::PRINT) {
+    while (tokenAtual.tipo == TokenType::LET || tokenAtual.tipo == TokenType::PRINT) {
         instrucao();
     }
 
@@ -47,23 +44,18 @@ void Parser::programa() {
 void Parser::instrucao() {
     if (tokenAtual.tipo == TokenType::LET) {
         instrucaoLet();
-        return;
-    }
-
-    if (tokenAtual.tipo == TokenType::PRINT) {
+    } else if (tokenAtual.tipo == TokenType::PRINT) {
         instrucaoPrint();
-        return;
+    } else {
+        throw std::runtime_error(
+            "Erro sintatico: instrucao 'let' ou 'print' esperada na posicao " +
+            std::to_string(tokenAtual.posicao) + "."
+        );
     }
-
-    throw std::runtime_error(
-        "Erro sintatico: instrucao 'let' ou 'print' esperada na posicao " +
-        std::to_string(tokenAtual.posicao) + "."
-    );
 }
 
 void Parser::instrucaoLet() {
     match(TokenType::LET);
-
     if (tokenAtual.tipo != TokenType::IDENT) {
         throw std::runtime_error(
             "Erro sintatico: identificador esperado na posicao " +
@@ -71,36 +63,30 @@ void Parser::instrucaoLet() {
         );
     }
 
-    const std::string identificadorDestino = tokenAtual.lexema;
+    const std::string destino = tokenAtual.lexema;
     match(TokenType::IDENT);
     match(TokenType::EQ);
-
     expressao();
-
-    comandos.push_back("pop " + identificadorDestino);
-
+    comandos.emplace_back(CommandType::POP, destino);
     match(TokenType::SEMICOLON);
 }
 
 void Parser::instrucaoPrint() {
     match(TokenType::PRINT);
-
     expressao();
-
-    comandos.push_back("print");
-
+    comandos.emplace_back(CommandType::PRINT);
     match(TokenType::SEMICOLON);
 }
 
-void Parser::termo() {
+void Parser::fator() {
     if (tokenAtual.tipo == TokenType::NUMBER) {
-        comandos.push_back("push " + tokenAtual.lexema);
+        comandos.emplace_back(CommandType::PUSH_LITERAL, tokenAtual.lexema);
         match(TokenType::NUMBER);
         return;
     }
 
     if (tokenAtual.tipo == TokenType::IDENT) {
-        comandos.push_back("push " + tokenAtual.lexema);
+        comandos.emplace_back(CommandType::PUSH_VARIABLE, tokenAtual.lexema);
         match(TokenType::IDENT);
         return;
     }
@@ -111,36 +97,37 @@ void Parser::termo() {
     );
 }
 
-void Parser::operacao() {
-    while (tokenAtual.tipo == TokenType::PLUS ||
-           tokenAtual.tipo == TokenType::MINUS) {
+void Parser::termo() {
+    fator();
+    while (tokenAtual.tipo == TokenType::MULTIPLY || tokenAtual.tipo == TokenType::DIVIDE) {
         const TokenType operador = tokenAtual.tipo;
         match(operador);
-
-        termo();
-
-        if (operador == TokenType::PLUS) {
-            comandos.push_back("add");
-        } else {
-            comandos.push_back("sub");
-        }
+        fator();
+        comandos.emplace_back(
+            operador == TokenType::MULTIPLY ? CommandType::MUL : CommandType::DIV
+        );
     }
 }
 
 void Parser::expressao() {
     termo();
-    operacao();
+    while (tokenAtual.tipo == TokenType::PLUS || tokenAtual.tipo == TokenType::MINUS) {
+        const TokenType operador = tokenAtual.tipo;
+        match(operador);
+        termo();
+        comandos.emplace_back(
+            operador == TokenType::PLUS ? CommandType::ADD : CommandType::SUB
+        );
+    }
 }
 
-std::vector<std::string> Parser::parse() {
+std::vector<Command> Parser::parse() {
     comandos.clear();
-
     try {
         programa();
     } catch (...) {
         comandos.clear();
         throw;
     }
-
     return comandos;
 }
