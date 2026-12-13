@@ -1,0 +1,27 @@
+﻿# Build artifacts
+/build/
+
+# Internal agent handoff documents
+/docs/contexto/
+
+# Test files and tools
+/testes/
+
+# Archives
+*.zip
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Operating system files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# IDE and editor files
+.vscode/
+.idea/
