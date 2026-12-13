@@ -91,6 +91,10 @@ Token Scanner::nextToken() {
             return Token(TokenType::LET, lexema, posicaoToken);
         }
 
+        if (lexema == "print") {
+            return Token(TokenType::PRINT, lexema, posicaoToken);
+        }
+
         return Token(TokenType::IDENT, lexema, posicaoToken);
     }
 

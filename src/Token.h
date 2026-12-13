@@ -8,6 +8,7 @@ enum class TokenType {
     NUMBER,
     IDENT,
     LET,
+    PRINT,
     PLUS,
     MINUS,
     EQ,

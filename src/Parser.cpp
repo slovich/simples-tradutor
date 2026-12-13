@@ -23,15 +23,17 @@ void Parser::match(TokenType esperado) {
 }
 
 void Parser::programa() {
-    if (tokenAtual.tipo != TokenType::LET) {
+    if (tokenAtual.tipo != TokenType::LET &&
+        tokenAtual.tipo != TokenType::PRINT) {
         throw std::runtime_error(
-            "Erro sintatico: instrucao 'let' esperada na posicao " +
+            "Erro sintatico: instrucao 'let' ou 'print' esperada na posicao " +
             std::to_string(tokenAtual.posicao) + "."
         );
     }
 
-    while (tokenAtual.tipo == TokenType::LET) {
-        instrucaoLet();
+    while (tokenAtual.tipo == TokenType::LET ||
+           tokenAtual.tipo == TokenType::PRINT) {
+        instrucao();
     }
 
     if (tokenAtual.tipo != TokenType::END_OF_FILE) {
@@ -40,6 +42,23 @@ void Parser::programa() {
             std::to_string(tokenAtual.posicao) + "."
         );
     }
+}
+
+void Parser::instrucao() {
+    if (tokenAtual.tipo == TokenType::LET) {
+        instrucaoLet();
+        return;
+    }
+
+    if (tokenAtual.tipo == TokenType::PRINT) {
+        instrucaoPrint();
+        return;
+    }
+
+    throw std::runtime_error(
+        "Erro sintatico: instrucao 'let' ou 'print' esperada na posicao " +
+        std::to_string(tokenAtual.posicao) + "."
+    );
 }
 
 void Parser::instrucaoLet() {
@@ -59,6 +78,16 @@ void Parser::instrucaoLet() {
     expressao();
 
     comandos.push_back("pop " + identificadorDestino);
+
+    match(TokenType::SEMICOLON);
+}
+
+void Parser::instrucaoPrint() {
+    match(TokenType::PRINT);
+
+    expressao();
+
+    comandos.push_back("print");
 
     match(TokenType::SEMICOLON);
 }

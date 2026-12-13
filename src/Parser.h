@@ -16,7 +16,9 @@ private:
     void avancar();
     void match(TokenType esperado);
     void programa();
+    void instrucao();
     void instrucaoLet();
+    void instrucaoPrint();
     void expressao();
     void operacao();
     void termo();
