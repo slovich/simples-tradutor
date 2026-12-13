@@ -21,9 +21,10 @@ Esses conceitos são incorporados progressivamente ao longo das cinco etapas de 
 
 - **Etapa 1 — Tradutor Aritmético Inicial:** concluída e aprovada nos testes executados.
 - **Etapa 2 — Analisador Léxico e Integração com o Parser:** concluída e homologada.
-- **Etapa 3 — Identificadores e Atribuições:** implementação concluída e homologada pelo Testador.
+- **Etapa 3 — Identificadores e Atribuições:** concluída e homologada pelo Testador.
+- **Etapa 4 — Comando de Impressão:** implementação concluída e homologada pelo Testador.
 
-A implementação atual recebe um programa pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas.
+A implementação atual recebe um programa pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas para atribuições e comandos de impressão.
 
 ## Funcionalidades disponíveis
 
@@ -32,12 +33,12 @@ A implementação atual recebe um programa pelo terminal ou por arquivo, realiza
 - Entrada de programas pelo terminal;
 - Leitura de programas a partir de arquivo;
 - Reconhecimento de números inteiros não negativos com um ou mais dígitos (`[0-9]+`), incluindo `0`;
-- Reconhecimento de identificadores conforme a regra `[a-z][a-zA-Z0-9]*`;
-- Reconhecimento da palavra reservada `let`, diferenciada de identificadores comuns;
+- Reconhecimento de identificadores conforme a regra `[a-z][a-zA-Z0-9]*` (primeiro caractere obrigatoriamente minúsculo);
+- Reconhecimento das palavras reservadas `let` e `print`, diferenciadas de identificadores comuns;
 - Reconhecimento dos operadores `+`, `-` e `=`;
 - Reconhecimento do delimitador `;`;
 - Ignorar espaços, tabulações, retornos de carro e quebras de linha durante a análise léxica;
-- Reconhecimento de uma ou mais instruções de atribuição na mesma entrada;
+- Reconhecimento de uma ou mais instruções de atribuição e impressão na mesma entrada;
 - Verificação do consumo integral da entrada;
 - Tratamento controlado de erros léxicos e sintáticos;
 - Indicação de posições absolutas iniciadas em 1, incluindo espaços em branco e quebras de linha.
@@ -49,7 +50,8 @@ A implementação atual recebe um programa pelo terminal ou por arquivo, realiza
 - Geração de `add` para adição;
 - Geração de `sub` para subtração;
 - Geração de `pop <identificador>` para atribuições;
-- Preservação da ordem das operações e suporte a múltiplas atribuições;
+- Geração do comando `print` após os comandos que traduzem a expressão de uma instrução de impressão;
+- Preservação da ordem das operações e suporte a múltiplas atribuições e impressões;
 - Tradução atômica: os comandos pós-fixos somente são apresentados quando toda a entrada é analisada com sucesso. Em caso de erro léxico ou sintático, nenhuma tradução parcial é exibida.
 
 ### Exemplo
@@ -59,6 +61,7 @@ Entrada:
 ```text
 let a = 42 + 5;
 let b = a - 10;
+print a + b;
 ```
 
 Saída:
@@ -72,9 +75,13 @@ push a
 push 10
 sub
 pop b
+push a
+push b
+add
+print
 ```
 
-Os comandos gerados representam a tradução das instruções. Nesta versão, as atribuições não são executadas e os valores das variáveis não são armazenados.
+Os comandos gerados representam a tradução das instruções. Nesta versão, as atribuições não são executadas, os valores das variáveis não são armazenados e o comando `print` é apenas traduzido: ele ainda não imprime efetivamente um valor.
 
 ## Arquitetura atual
 
@@ -92,10 +99,10 @@ O Parser consome tokens por meio do Scanner, sem percorrer diretamente os caract
 A implementação ainda não contempla:
 
 - Execução efetiva das instruções pós-fixas;
+- Impressão efetiva de valores a partir do comando `print`;
 - Interpretador baseado em pilha;
 - Armazenamento ou recuperação efetiva dos valores das variáveis;
 - Verificação semântica de declaração prévia de identificadores;
-- Instrução `print`;
 - Multiplicação e divisão;
 - Números decimais;
 - Operadores unários;
@@ -217,6 +224,27 @@ Na primeira rodada de homologação da Etapa 3, foram obtidos os seguintes resul
 A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW foi informada pelo Desenvolvedor, mas não reproduzida independentemente pelo Testador nesta rodada.
 
 **Resultado registrado pelo Testador: Etapa 3 aprovada.**
+
+### Etapa 4 — Comando de Impressão
+
+Na homologação da Etapa 4, foram obtidos os seguintes resultados:
+
+| Grupo de testes | Aprovados | Total |
+|---|---:|---:|
+| Estrutura dos arquivos | 6 | 6 |
+| Compilação e arquitetura | 11 | 11 |
+| Scanner, tokens e posições | 17 | 17 |
+| Traduções válidas e entradas por arquivo | 29 | 29 |
+| Rejeição de entradas inválidas | 22 | 22 |
+| Atomicidade da tradução | 8 | 8 |
+| Interface e tratamento de arquivos | 4 | 4 |
+| **Total** | **97** | **97** |
+
+A compilação foi aprovada com GCC 14.2.0 e Clang 17.0.0 em Linux x86_64, utilizando C++17 e as opções `-Wall -Wextra -pedantic`, sem erros ou avisos. Não foi realizada compilação independente no Windows nesta rodada.
+
+**Resultado registrado pelo Testador: Etapa 4 aprovada.**
+
+A homologação confirma a tradução de instruções `print` para o comando pós-fixo `print`, inclusive em programas que combinam atribuições e impressões. Não houve implementação de interpretador ou impressão efetiva de valores nesta etapa.
 
 ## Organização do projeto
 
