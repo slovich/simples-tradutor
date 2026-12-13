@@ -1,6 +1,6 @@
 # Simples Tradutor
 
-Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar, de forma incremental, um tradutor de uma linguagem simplificada para instruções em notação pós-fixa e, nas etapas previstas, executar essas instruções por meio de um interpretador baseado em pilha.
+Projeto acadêmico desenvolvido para a disciplina **Compiladores**, no curso de Engenharia da Computação. O objetivo é implementar, de forma incremental, um tradutor de expressões aritméticas para instruções em notação pós-fixa e, nas etapas previstas, executar essas instruções por meio de um interpretador baseado em pilha.
 
 O projeto utiliza como referência o capítulo 2 do material didático da disciplina, *Um simples tradutor*.
 
@@ -15,22 +15,29 @@ O desenvolvimento permite aplicar conceitos fundamentais da construção de comp
 - Execução de instruções por meio de uma pilha;
 - Armazenamento e recuperação de variáveis.
 
-Esses conceitos serão incorporados progressivamente ao longo das cinco etapas de desenvolvimento.
+Esses conceitos são incorporados progressivamente ao longo das cinco etapas de desenvolvimento.
 
 ## Estado atual
 
-**Etapa 1 — Tradutor Aritmético Inicial: implementação concluída e testes técnicos aprovados.**
+**Etapa 1 — Tradutor Aritmético Inicial: concluída e aprovada nos testes executados.**
 
-A implementação atual recebe uma expressão pelo terminal ou por arquivo e a traduz para uma sequência de instruções pós-fixas.
+**Etapa 2 — Analisador Léxico e Integração com o Parser: implementação concluída e homologada pelo Testador.**
+
+A implementação atual recebe uma expressão aritmética pelo terminal ou por arquivo, realiza a análise léxica e sintática e gera uma sequência de instruções pós-fixas.
 
 ### Funcionalidades disponíveis
 
 - Entrada de expressão pelo terminal;
 - Leitura de expressão a partir de arquivo;
-- Reconhecimento de números inteiros positivos de um dígito (`0` a `9`);
+- Reconhecimento de números inteiros não negativos com um ou mais dígitos (`[0-9]+`), incluindo `0`;
 - Reconhecimento dos operadores de adição (`+`) e subtração (`-`);
+- Ignorar espaços, tabulações e quebras de linha durante a análise léxica;
 - Geração das instruções `push`, `add` e `sub`;
-- Identificação e comunicação de erros sintáticos;
+- Análise léxica realizada por um Scanner independente;
+- Representação estruturada dos tokens, contendo tipo, lexema e posição;
+- Integração do Parser com o Scanner por meio de tokens;
+- Identificação e comunicação controlada de erros léxicos e sintáticos;
+- Indicação da posição de caracteres inválidos, com contagem absoluta iniciada em 1;
 - Verificação do consumo integral da entrada;
 - Tratamento controlado de falhas durante a leitura de arquivos.
 
@@ -39,33 +46,39 @@ A implementação atual recebe uma expressão pelo terminal ou por arquivo e a t
 Entrada:
 
 ```text
-8+5-7+9
+289-85+69
 ```
 
 Saída:
 
 ```text
-push 8
-push 5
-add
-push 7
+push 289
+push 85
 sub
-push 9
+push 69
 add
 ```
 
+### Arquitetura atual
+
+A análise da entrada está organizada em componentes com responsabilidades distintas:
+
+- **Scanner:** percorre a entrada, reconhece os elementos léxicos e produz tokens.
+- **Token:** representa cada elemento reconhecido, armazenando seu tipo, lexema e posição.
+- **Parser:** consome os tokens produzidos pelo Scanner, verifica a estrutura sintática da expressão e gera as instruções pós-fixas.
+
+O Parser não percorre diretamente os caracteres da entrada original.
+
 ### Limitações da versão atual
 
-A implementação da Etapa 1 ainda não contempla:
+A implementação ainda não contempla:
 
-- Números com múltiplos dígitos;
 - Números decimais;
 - Identificadores e variáveis;
 - Declarações e atribuições;
 - Instrução `print` na linguagem de entrada;
 - Multiplicação e divisão;
 - Parênteses e operadores unários;
-- Scanner independente;
 - Interpretador das instruções pós-fixas.
 
 Esses recursos pertencem à evolução planejada do projeto e não devem ser confundidos com funcionalidades já disponíveis.
@@ -76,30 +89,61 @@ Esses recursos pertencem à evolução planejada do projeto e não devem ser con
 - **Padrão:** C++17;
 - **Interface:** linha de comando;
 - **Dependências externas:** não são necessárias para a implementação atual;
-- **Compilador utilizado no desenvolvimento:** GCC/MinGW;
-- **Compiladores utilizados na homologação:** GCC 14.2.0 e Clang 17.0.0.
+- **Compiladores utilizados na validação:** GCC 14.2.0 e Clang 17.0.0;
+- **Plataformas consideradas:** Windows e Linux.
 
 ## Compilação
 
-No Windows, com GCC/MinGW instalado e disponível no `PATH`, execute na raiz do projeto:
+O projeto requer um compilador C++ com suporte ao padrão C++17.
+
+### Windows — GCC/MinGW
+
+Com GCC/MinGW instalado e disponível no `PATH`, execute na raiz do projeto:
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -pedantic .\src\main.cpp .\src\Parser.cpp -o .\build\simples-tradutor.exe
+New-Item -ItemType Directory -Force .\build
+g++ -std=c++17 -Wall -Wextra -pedantic .\src\main.cpp .\src\Parser.cpp .\src\Scanner.cpp -o .\build\simples-tradutor.exe
 ```
 
-O diretório `build` deve existir antes da compilação.
+### Linux — GCC
+
+Execute na raiz do projeto:
+
+```bash
+mkdir -p build
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/Parser.cpp src/Scanner.cpp -o build/simples-tradutor
+```
+
+### Linux — Clang
+
+Como alternativa, utilize:
+
+```bash
+mkdir -p build
+clang++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/Parser.cpp src/Scanner.cpp -o build/simples-tradutor
+```
 
 ## Execução
 
-Após a compilação, execute o programa gerado:
+Após a compilação, execute o programa gerado.
+
+No Windows:
 
 ```powershell
 .\build\simples-tradutor.exe
 ```
 
+No Linux:
+
+```bash
+./build/simples-tradutor
+```
+
 O programa apresenta opções para fornecer a expressão pelo terminal ou indicar um arquivo de entrada.
 
-## Testes
+## Testes e homologação
+
+### Etapa 1
 
 Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes resultados:
 
@@ -111,9 +155,29 @@ Na segunda rodada de homologação da Etapa 1, foram obtidos os seguintes result
 | Interface e menu | 2 | 2 |
 | **Total** | **30** | **30** |
 
-A compilação também foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem avisos, no ambiente Linux x86_64 utilizado pelo Testador.
+A compilação foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem avisos, no ambiente Linux x86_64 utilizado pelo Testador.
 
-Os relatórios de homologação e os materiais de desenvolvimento estão organizados na documentação do projeto.
+### Etapa 2
+
+Na homologação da Etapa 2, foram obtidos os seguintes resultados:
+
+| Grupo de testes | Aprovados | Total |
+|---|---:|---:|
+| Estrutura e arquivos | 6 | 6 |
+| Compilação | 4 | 4 |
+| Expressões válidas e tradução | 11 | 11 |
+| Erros sintáticos | 10 | 10 |
+| Erros léxicos | 7 | 7 |
+| Posições léxicas | 8 | 8 |
+| Scanner e EOF | 3 | 3 |
+| Entrada por arquivo | 10 | 10 |
+| Menu | 2 | 2 |
+| Arquitetura | 3 | 3 |
+| **Total** | **64** | **64** |
+
+A compilação Linux foi aprovada com GCC 14.2.0 e Clang 17.0.0, sem erros ou avisos. A compilação Windows 11 com GCC/MinGW também foi informada como bem-sucedida pelo Desenvolvedor, sem erros ou avisos; essa evidência não foi reproduzida independentemente pelo Testador.
+
+**Resultado registrado pelo Testador: Etapa 2 aprovada.**
 
 ## Organização do projeto
 
@@ -121,7 +185,6 @@ A estrutura geral do repositório é organizada nos seguintes diretórios:
 
 - `src/` — códigos-fonte da aplicação;
 - `docs/` — documentação do projeto;
-- `docs/contexto/` — documentos internos de continuidade dos agentes, mantidos localmente;
 - `assets/` — recursos complementares;
 - `build/` — arquivos gerados durante a compilação;
 - `testes/` — materiais relacionados aos testes;
