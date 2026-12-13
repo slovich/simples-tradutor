@@ -25,3 +25,6 @@ desktop.ini
 # IDE and editor files
 .vscode/
 .idea/
+
+# Internal development documentation
+/docs/desenvolvimento/
