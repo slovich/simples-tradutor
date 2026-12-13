@@ -22,16 +22,64 @@ void Parser::match(TokenType esperado) {
     avancar();
 }
 
-void Parser::numero() {
-    if (tokenAtual.tipo != TokenType::NUMBER) {
+void Parser::programa() {
+    if (tokenAtual.tipo != TokenType::LET) {
         throw std::runtime_error(
-            "Erro sintatico: numero esperado na posicao " +
+            "Erro sintatico: instrucao 'let' esperada na posicao " +
             std::to_string(tokenAtual.posicao) + "."
         );
     }
 
-    comandos.push_back("push " + tokenAtual.lexema);
-    match(TokenType::NUMBER);
+    while (tokenAtual.tipo == TokenType::LET) {
+        instrucaoLet();
+    }
+
+    if (tokenAtual.tipo != TokenType::END_OF_FILE) {
+        throw std::runtime_error(
+            "Erro sintatico: token inesperado na posicao " +
+            std::to_string(tokenAtual.posicao) + "."
+        );
+    }
+}
+
+void Parser::instrucaoLet() {
+    match(TokenType::LET);
+
+    if (tokenAtual.tipo != TokenType::IDENT) {
+        throw std::runtime_error(
+            "Erro sintatico: identificador esperado na posicao " +
+            std::to_string(tokenAtual.posicao) + "."
+        );
+    }
+
+    const std::string identificadorDestino = tokenAtual.lexema;
+    match(TokenType::IDENT);
+    match(TokenType::EQ);
+
+    expressao();
+
+    comandos.push_back("pop " + identificadorDestino);
+
+    match(TokenType::SEMICOLON);
+}
+
+void Parser::termo() {
+    if (tokenAtual.tipo == TokenType::NUMBER) {
+        comandos.push_back("push " + tokenAtual.lexema);
+        match(TokenType::NUMBER);
+        return;
+    }
+
+    if (tokenAtual.tipo == TokenType::IDENT) {
+        comandos.push_back("push " + tokenAtual.lexema);
+        match(TokenType::IDENT);
+        return;
+    }
+
+    throw std::runtime_error(
+        "Erro sintatico: numero ou identificador esperado na posicao " +
+        std::to_string(tokenAtual.posicao) + "."
+    );
 }
 
 void Parser::operacao() {
@@ -40,7 +88,7 @@ void Parser::operacao() {
         const TokenType operador = tokenAtual.tipo;
         match(operador);
 
-        numero();
+        termo();
 
         if (operador == TokenType::PLUS) {
             comandos.push_back("add");
@@ -50,21 +98,19 @@ void Parser::operacao() {
     }
 }
 
-void Parser::expressaoAritmetica() {
-    numero();
+void Parser::expressao() {
+    termo();
     operacao();
 }
 
 std::vector<std::string> Parser::parse() {
     comandos.clear();
 
-    expressaoAritmetica();
-
-    if (tokenAtual.tipo != TokenType::END_OF_FILE) {
-        throw std::runtime_error(
-            "Erro sintatico: token inesperado na posicao " +
-            std::to_string(tokenAtual.posicao) + "."
-        );
+    try {
+        programa();
+    } catch (...) {
+        comandos.clear();
+        throw;
     }
 
     return comandos;

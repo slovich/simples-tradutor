@@ -64,7 +64,7 @@ int main() {
 
     try {
         Parser parser(entrada);
-        std::vector<std::string> comandos = parser.parse();
+        const std::vector<std::string> comandos = parser.parse();
 
         std::cout << "\nTraducao pos-fixa:\n";
 

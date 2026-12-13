@@ -6,8 +6,12 @@
 
 enum class TokenType {
     NUMBER,
+    IDENT,
+    LET,
     PLUS,
     MINUS,
+    EQ,
+    SEMICOLON,
     END_OF_FILE
 };
 

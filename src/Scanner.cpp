@@ -1,6 +1,5 @@
 #include "Scanner.h"
 
-#include <cctype>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
@@ -36,6 +35,23 @@ void Scanner::ignorarEspacos() {
     }
 }
 
+bool Scanner::ehDigito(char caractere) {
+    return caractere >= '0' && caractere <= '9';
+}
+
+bool Scanner::ehLetraMinuscula(char caractere) {
+    return caractere >= 'a' && caractere <= 'z';
+}
+
+bool Scanner::ehLetra(char caractere) {
+    return ehLetraMinuscula(caractere) ||
+           (caractere >= 'A' && caractere <= 'Z');
+}
+
+bool Scanner::ehCaractereIdentificador(char caractere) {
+    return ehLetra(caractere) || ehDigito(caractere);
+}
+
 Token Scanner::nextToken() {
     ignorarEspacos();
 
@@ -46,10 +62,10 @@ Token Scanner::nextToken() {
         return Token(TokenType::END_OF_FILE, "", posicaoToken);
     }
 
-    if (caractere >= '0' && caractere <= '9') {
+    if (ehDigito(caractere)) {
         const std::size_t inicio = posicao;
 
-        while (caractereAtual() >= '0' && caractereAtual() <= '9') {
+        while (ehDigito(caractereAtual())) {
             avancar();
         }
 
@@ -58,6 +74,24 @@ Token Scanner::nextToken() {
             entrada.substr(inicio, posicao - inicio),
             posicaoToken
         );
+    }
+
+    if (ehLetraMinuscula(caractere)) {
+        const std::size_t inicio = posicao;
+
+        avancar();
+
+        while (ehCaractereIdentificador(caractereAtual())) {
+            avancar();
+        }
+
+        const std::string lexema = entrada.substr(inicio, posicao - inicio);
+
+        if (lexema == "let") {
+            return Token(TokenType::LET, lexema, posicaoToken);
+        }
+
+        return Token(TokenType::IDENT, lexema, posicaoToken);
     }
 
     if (caractere == '+') {
@@ -70,18 +104,29 @@ Token Scanner::nextToken() {
         return Token(TokenType::MINUS, "-", posicaoToken);
     }
 
+    if (caractere == '=') {
+        avancar();
+        return Token(TokenType::EQ, "=", posicaoToken);
+    }
+
+    if (caractere == ';') {
+        avancar();
+        return Token(TokenType::SEMICOLON, ";", posicaoToken);
+    }
+
     std::ostringstream mensagem;
     mensagem << "Erro lexico: caractere invalido '";
 
-    if (std::isprint(static_cast<unsigned char>(caractere))) {
+    const unsigned char caractereSemSinal =
+        static_cast<unsigned char>(caractere);
+
+    if (caractereSemSinal >= 32 && caractereSemSinal <= 126) {
         mensagem << caractere;
     } else {
         mensagem << "\\x"
                  << std::uppercase << std::hex << std::setw(2)
                  << std::setfill('0')
-                 << static_cast<unsigned int>(
-                        static_cast<unsigned char>(caractere)
-                    );
+                 << static_cast<unsigned int>(caractereSemSinal);
     }
 
     mensagem << "' na posicao " << posicaoToken << '.';

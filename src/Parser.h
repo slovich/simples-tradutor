@@ -15,9 +15,11 @@ private:
 
     void avancar();
     void match(TokenType esperado);
-    void expressaoAritmetica();
+    void programa();
+    void instrucaoLet();
+    void expressao();
     void operacao();
-    void numero();
+    void termo();
 
 public:
     explicit Parser(const std::string& entrada);

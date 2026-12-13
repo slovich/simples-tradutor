@@ -15,6 +15,11 @@ private:
     void avancar();
     void ignorarEspacos();
 
+    static bool ehDigito(char caractere);
+    static bool ehLetraMinuscula(char caractere);
+    static bool ehLetra(char caractere);
+    static bool ehCaractereIdentificador(char caractere);
+
 public:
     explicit Scanner(const std::string& texto);
 
